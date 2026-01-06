@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ฝากซื้อด้วย</title>
+    <link rel="stylesheet" href="Act5_Part1_style.css">
+
+</head>
+<body>
+
+    <header>
+        <h1 id="app-name">ฝากซื้อด้วย</h1>
+    </header>
+
+    <section>
+        <h2 id="section-title">รายชื่อผู้มีสิทธิฝากซื้อ</h2>
+        <ul id="member-list">
+            <li>Aut Suttitanamongkol</li>
+            <li>Sitta Chalee</li>
+            <li>Thanat Srijaratkul</li>
+            <li>Nititorn Rattanadech</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2 id="section-subtitle">รายการฝากซื้อ</h2>
+        <table id="main-table">
+            <thead>
+                <tr>
+                    <th id="name-to-add">ของที่ฝากซื้อ</th>
+                    <th id="name-to-add">ชื่อผู้ฝากซื้อ</th>
+                    <th id="price-to-add">ราคา (บาท)</th>
+                    <th>ดำเนินการ</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>ข้าวสาร</td>
+                    <td>Nititorn Rattanadech</td>
+                    <td>200</td>
+                    <td><button id="delete-row">ลบ</button></td>
+                </tr>
+                <tr>
+                    <td>น้ำตาล</td>
+                    <td>Thanat Srijaratkul</td>
+                    <td>150</td>
+                    <td><button id="delete-row">ลบ</button></td>
+                </tr>
+                <tr>
+                    <td>น้ำมัน</td>
+                    <td>Aut Suttitanamongkol</td>
+                    <td>300</td>
+                    <td><button id="delete-row">ลบ</button></td>
+                </tr>
+                <tr>
+                    <td>แป้ง</td>
+                    <td>Aut Suttitanamongkol</td>
+                    <td>100</td>
+                    <td><button id="delete-row">ลบ</button></td>
+                </tr>
+                <tr>
+                    <td>ผงชูรส</td>
+                    <td>Sitta Chalee</td>
+                    <td>50</td>
+                    <td><button id="delete-row">ลบ</button></td>
+                </tr>
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td><input type="text" placeholder="ของที่ฝากซื้อ" id="item-to-add"></td>
+                    <td>
+                        <select id="name-to-add">
+                            <option value="Aut Suttitanamongkol" id="name-to-add">Aut Suttitanamongkol</option>
+                            <option value="Sitta Chalee" id="name-to-add">Sitta Chalee</option>
+                            <option value="Thanat Srijaratkul" id="name-to-add">Thanat Srijaratkul</option>
+                            <option value="Nititorn Rattanadech" id="name-to-add">Nititorn Rattanadech</option>
+                        </select>
+                    </td>
+                    <td><input type="number" placeholder="ราคา (บาท)" id="price-to-add"></td>
+                    <td><button id="add-newrow">เพิ่ม</button></td>
+                </tr>
+            </tfoot>
+        </table>
+    </section>
+
+</body>
+</html>

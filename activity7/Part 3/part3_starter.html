@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catch the Falling Pokémon</title>
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3.55.2/dist/phaser.min.js"></script>
+  <style>
+    body {
+      background-color: #000;
+      margin: 0;
+      overflow: hidden;
+    }
+    #container {
+      display: flex;
+      height: 100vh;
+    }
+    #sidebar {
+      width: 20%;
+      overflow-y: auto;
+      background: #222;
+      color: #fff;
+      padding: 10px;
+    }
+    #game-panel {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    #pokemon-card {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      display: none;
+      text-align: center;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+    }
+    #pokemon-card img {
+      width: 100px;
+    }
+    #pokemon-card button {
+      margin: 10px;
+      padding: 10px;
+      border: none;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="container">
+    <div id="sidebar">
+      <h2 style="text-align:center;">Pokémon List</h2>
+    </div>
+    <div id="game-panel"></div>
+  </div>
+  <div id="pokemon-card">
+    <h3 id="pokemon-name"></h3>
+    <img id="pokemon-img" src="" alt="Pokemon">
+    <p id="pokemon-types"></p>
+    <br>
+    <button onclick="confirmSelection()">Select</button>
+    <button onclick="closeCard()">Cancel</button>
+  </div>
+  <script>
+    let currentGame = null;
+    let selectedPokemon = { name: '', sprite: '', types: '' };
+
+    document.addEventListener("DOMContentLoaded", () => {
+      for (let i = 1; i <= 100; i++) {
+        fetchPokemonData(i);
+      }
+    });
+
+    async function fetchPokemonData(pokemonId) {
+      try {
+        const response = await fetch(`https://pokeapi.co/api/v2/pokemon/${pokemonId}`);
+        const data = await response.json();
+        const pokemonName = data.name;
+        const pokemonSprite = data.sprites.front_default;
+        const pokemonTypes = data.types.map(t => t.type.name).join(', ');
+        displayPokemon(pokemonId, pokemonName, pokemonSprite, pokemonTypes);
+      } catch (error) {
+        console.error('Error fetching Pokémon data:', error);
+      }
+    }
+
+    function displayPokemon(id, name, sprite, types) {
+      const sidebar = document.getElementById("sidebar");
+      const pokemonItem = document.createElement("div");
+      pokemonItem.style.display = "flex";
+      pokemonItem.style.alignItems = "center";
+      pokemonItem.style.cursor = "pointer";
+      pokemonItem.style.marginBottom = "10px";
+      pokemonItem.style.padding = "5px";
+      pokemonItem.style.border = "1px solid #fff";
+      pokemonItem.onclick = () => showCard(name, sprite, types);
+
+      const img = document.createElement("img");
+      img.src = sprite;
+      img.style.width = "50px";
+      img.style.marginRight = "10px";
+
+      const info = document.createElement("div");
+      info.innerHTML = `<strong>${name}</strong>`;
+
+      pokemonItem.appendChild(img);
+      pokemonItem.appendChild(info);
+      sidebar.appendChild(pokemonItem);
+    }
+
+    function showCard(name, sprite, types) {
+      selectedPokemon = { name, sprite, types };
+      document.getElementById("pokemon-name").innerText = name;
+      document.getElementById("pokemon-img").src = sprite;
+      document.getElementById("pokemon-types").innerText = `Type: ${types}`;
+      document.getElementById("pokemon-card").style.display = "block";
+    }
+
+    function closeCard() {
+      document.getElementById("pokemon-card").style.display = "none";
+    }
+
+    function confirmSelection() {
+      closeCard();
+      startGame(selectedPokemon.name, selectedPokemon.sprite);
+    }
+
+    function startGame(pokemonName, pokemonSprite) {
+      if (currentGame) {
+        currentGame.destroy(true);
+      }
+
+      const gameConfig = {
+        type: Phaser.AUTO,
+        width: 800,
+        height: 600,
+        parent: 'game-panel',
+        physics: { default: 'arcade' },
+        scene: { preload, create, update }
+      };
+      
+      let player, fallingPokemon, score = 0, scoreText;
+      const fallSpeed = 200;
+      
+      currentGame = new Phaser.Game(gameConfig);
+      
+      function preload() {
+        this.load.image('background', 'bg.jpg');
+        this.load.image('falling_pokemon', pokemonSprite);
+        this.load.image('player', 'player.png');
+      }
+      
+      function create() {
+        this.add.image(400, 300, 'background');
+        scoreText = this.add.text(10, 10, 'Score: 0', { fontSize: '20px', fill: '#fff' });
+        
+        player = this.physics.add.sprite(400, 550, 'player').setScale(0.25).setCollideWorldBounds(true);
+        fallingPokemon = this.physics.add.sprite(Phaser.Math.Between(50, 750), 50, 'falling_pokemon').setScale(1.5);
+        fallingPokemon.body.setGravityY(fallSpeed);
+        
+        this.physics.add.overlap(player, fallingPokemon, catchPokemon, null, this);
+        
+        this.input.keyboard.on('keydown-LEFT', () => player.setVelocityX(-200));
+        this.input.keyboard.on('keydown-RIGHT', () => player.setVelocityX(200));
+        this.input.keyboard.on('keyup', () => player.setVelocityX(0));
+      }
+      
+      function update() {
+        if (fallingPokemon.y > 600) {
+          resetPokemon();
+        }
+      }
+      
+      function catchPokemon() {
+        score += 10;
+        scoreText.setText(`Score: ${score}`);
+        resetPokemon();
+      }
+      
+      function resetPokemon() {
+        fallingPokemon.setPosition(Phaser.Math.Between(50, 750), 50);
+        fallingPokemon.body.setVelocityY(0);
+      }
+    }
+  </script>
+</body>
+</html>

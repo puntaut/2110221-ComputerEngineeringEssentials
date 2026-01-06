@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Simple Pokédex</title>
+  <link rel="stylesheet" href="style_2_3.css">
+  <style>
+    #pokedex-container {
+      display: flex; 
+      height: 100vh;  
+      margin: 0;      
+      padding: 0;
+      box-sizing: border-box;
+    }
+    #sidebar {
+      width: 200px;
+      overflow-y: auto;
+      background: #222;  
+      color: #fff;       
+      padding: 10px;
+    }
+
+    #mainPanel {
+      flex: 1;  
+      padding: 10px;
+      background: #f9f9f9; 
+    }
+  </style>
+</head>
+<body>
+  <!-- Parent container for sidebar + main panel -->
+  <div id="pokedex-container">
+    <!-- Sidebar to list Pokémon -->
+    <div id="sidebar">
+      <h2>Pokémon List</h2>
+      <!-- Pokémon items (divs) will be inserted here by script_2_3.js -->
+    </div>
+    <!-- Main panel for Pokémon details -->
+    <div id="mainPanel">
+      <h2>Pokémon Details</h2>
+      <div id="card-display-area">
+        <!-- Detailed card will be rendered here -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Your scripts -->
+  <script src="pokemonData.js"></script>   <!-- if you have a PokemonData class -->
+  <script src="script.js"></script>        <!-- if pokeAPIGet() is defined here -->
+  <script src="script_2_3.js"></script>    <!-- script that fetches & displays the Pokémon list -->
+  <script>
+    // Call the function once the DOM is fully loaded
+    document.addEventListener('DOMContentLoaded', () => {
+      fetchPokemonListAndAddToSideBar();
+    });
+  </script>
+</body>
+</html>
